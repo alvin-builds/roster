@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f295c" />
+  <title>Duty Roster & Check-In</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>Duty Roster &amp; Check-In</h1>
+        <p>Roles · 1-Tap Attendance · QR Pass</p>
+        <span id="sync-status" class="sync-pill">Ready</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="installBtn" class="btn-gold">Install App</button>
+        <input type="date" id="event-date" aria-label="Select event date" />
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button type="button" class="tab active" data-tab="checkin">1-Tap Check-In</button>
+      <button type="button" class="tab" data-tab="roster">Duty Roster</button>
+      <button type="button" class="tab" data-tab="qr">QR Pass &amp; Scan</button>
+    </nav>
+
+    <!-- 1. 1-TAP CHECK-IN -->
+    <section id="tab-checkin" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Attendance (<span id="count-present">0</span> Present)</h2>
+          <button type="button" id="mark-all-btn" class="btn-small">Mark All Present</button>
+        </div>
+        <div id="checkin-grid" class="checkin-grid"></div>
+      </div>
+    </section>
+
+    <!-- 2. DUTY ROSTER -->
+    <section id="tab-roster" class="panel" hidden>
+      <form id="duty-form" class="card">
+        <h2>Assign Duty Role</h2>
+        <div class="row-2">
+          <label>Role / Station
+            <select id="duty-role">
+              <option value="Sound & Audio">Sound &amp; Audio</option>
+              <option value="Media & Projection">Media &amp; Projection</option>
+              <option value="Ushering & Welcome">Ushering &amp; Welcome</option>
+              <option value="Stage & Setup">Stage &amp; Setup</option>
+              <option value="Hospitality">Hospitality</option>
+            </select>
+          </label>
+          <label>Assigned Member
+            <select id="duty-member"></select>
+          </label>
+        </div>
+        <button type="submit" class="btn-primary">Assign Role</button>
+      </form>
+      <div class="card">
+        <h2>Scheduled Duties (<span id="roster-date-label"></span>)</h2>
+        <div id="duty-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. QR PASS & SCAN -->
+    <section id="tab-qr" class="panel" hidden>
+      <div class="card" style="text-align:center;">
+        <h2>Member QR Pass</h2>
+        <label style="max-width:280px;margin:0 auto 1rem;">Select Member
+          <select id="qr-member"></select>
+        </label>
+        <div id="qrcode-box" style="display:flex;justify-content:center;margin:1rem 0;"></div>
+        <p id="qr-caption" style="font-size:0.85rem;color:#5e6778;"></p>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <h2>Scan Member QR Pass</h2>
+        <button type="button" id="scan-toggle-btn" class="btn-primary" style="max-width:260px;margin:0 auto 0.75rem;">Start Camera Scanner</button>
+        <div id="qr-reader" style="max-width:340px;margin:0 auto;"></div>
+        <p id="scan-result" style="font-size:0.88rem;font-weight:700;color:#15803d;margin-top:0.6rem;"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    if (window.matchMedia("(display-mode: standalone)").matches) installBtn.hidden = true;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    installBtn.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.hidden = true;
+      } else {
+        alert("Tap your browser menu (⋮ or Share) and select 'Add to Home screen'.");
+      }
+    });
+  </script>
+</body>
+</html>
